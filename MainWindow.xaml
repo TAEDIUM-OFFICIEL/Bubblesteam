@@ -1,0 +1,164 @@
+﻿<Window x:Class="BubbleSteam.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BubbleSteam" Height="60" Width="60"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseDoubleClick="Window_MouseDoubleClick">
+
+    <Window.Resources>
+        <Style x:Key="DarkContextMenu" TargetType="ContextMenu">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#212121" BorderBrush="#383838" BorderThickness="1" Padding="0,3,0,3">
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkSeparator" TargetType="Separator">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="#383838" Margin="30,4,0,4"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkMenuItem" TargetType="MenuItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Foreground" Value="#cccccc"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Border" Background="Transparent" Padding="35,6,20,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="15"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Path x:Name="CheckMark" Grid.Column="0" Visibility="Collapsed" Data="M 0 5 L 3 8 L 8 0" Stroke="#cccccc" StrokeThickness="2" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-20,0,0,0"/>
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                                <Path x:Name="RightArrow" Grid.Column="1" Visibility="Collapsed" Data="M0,0 L4,4 L0,8 Z" Fill="#cccccc" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+
+                                <Popup x:Name="Popup" Placement="Right" IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True" Focusable="False">
+                                    <Border Background="#212121" BorderBrush="#383838" BorderThickness="1" Padding="0,3,0,3">
+                                        <StackPanel IsItemsHost="True"/>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="True">
+                                <Setter TargetName="RightArrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#383838"/>
+                                <Setter Property="Foreground" Value="#ffffff"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#888888"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <ContextMenu x:Key="TrayMenu" Style="{StaticResource DarkContextMenu}">
+            <ContextMenu.Resources>
+                <Style TargetType="MenuItem" BasedOn="{StaticResource DarkMenuItem}" />
+                <Style TargetType="Separator" BasedOn="{StaticResource DarkSeparator}" />
+            </ContextMenu.Resources>
+            <MenuItem Header="BubbleSteam 1.0.0" IsEnabled="False" />
+            <Separator/>
+            <MenuItem Header="Open Official Website" Click="MenuTrayWebsite_Click" />
+            <MenuItem Header="Check for Updates" Click="MenuTrayUpdates_Click" />
+            <MenuItem Header="Language">
+                <MenuItem Header="English" IsCheckable="True" IsChecked="True" Tag="en" Click="MenuLang_Click"/>
+                <MenuItem Header="Français" IsCheckable="True" Tag="fr" Click="MenuLang_Click"/>
+                <MenuItem Header="Español" IsCheckable="True" Tag="es" Click="MenuLang_Click"/>
+                <MenuItem Header="Deutsch" IsCheckable="True" Tag="de" Click="MenuLang_Click"/>
+                <MenuItem Header="Italiano" IsCheckable="True" Tag="it" Click="MenuLang_Click"/>
+            </MenuItem>
+            <Separator/>
+            <MenuItem Header="Hide Floating Window" Click="MenuTrayHide_Click" />
+            <Separator/>
+            <MenuItem Header="Exit" Click="MenuExitBubble_Click" />
+        </ContextMenu>
+    </Window.Resources>
+
+    <Grid>
+        <Ellipse Stroke="#383838" StrokeThickness="1.5">
+            <Ellipse.Fill>
+                <ImageBrush ImageSource="pack://application:,,,/logo.png" Stretch="UniformToFill"/>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <Grid.ContextMenu>
+            <ContextMenu Style="{StaticResource DarkContextMenu}">
+                <ContextMenu.Resources>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource DarkMenuItem}" />
+                    <Style TargetType="Separator" BasedOn="{StaticResource DarkSeparator}" />
+                </ContextMenu.Resources>
+                <MenuItem x:Name="MenuExitSteam" Header="Exit Steam" Click="MenuExitSteam_Click" />
+                <MenuItem x:Name="MenuRestartSteam" Header="Restart Steam" Click="MenuRestartSteam_Click" />
+                <Separator/>
+
+                <MenuItem x:Name="MenuCurrentAccountList" Header="Current Steam Account" />
+
+                <MenuItem x:Name="MenuLaunchOptions" Header="Launch Steam Options">
+                    <MenuItem x:Name="MenuNewLogin" Header="New login" Click="MenuNewLogin_Click" />
+                    <MenuItem x:Name="MenuNormalStart" Header="Normal start" Click="MenuNormalStart_Click" />
+                    <MenuItem x:Name="MenuSetLaunchOptions" Header="Set Launch Options" Click="MenuSetLaunchOptions_Click" />
+                    <Separator/>
+                    <MenuItem x:Name="MenuLaunchWithSteam" Header="Launch with Steam" IsCheckable="True" Click="MenuLaunchWithSteam_Click" />
+                </MenuItem>
+
+                <MenuItem x:Name="MenuUnlockSolution" Header="Unlock Steam Solution">
+                    <MenuItem x:Name="MenuDisableUpdates" Header="Disable Game Updates" IsCheckable="True" Click="MenuDisableUpdates_Click"/>
+                </MenuItem>
+                <Separator/>
+
+                <MenuItem x:Name="MenuOpenSteamFolder" Header="Open Steam Folder">
+                    <MenuItem x:Name="MenuFolderSteam" Header="Steam Folder" Click="MenuFolderSteam_Click"/>
+                    <MenuItem x:Name="MenuFolderConfig" Header="Steam Config" Click="MenuFolderConfig_Click"/>
+                    <MenuItem x:Name="MenuFolderLua" Header="lua" Click="MenuFolderLua_Click"/>
+                    <MenuItem x:Name="MenuFolderManifests" Header="Steam Manifests" Click="MenuFolderManifests_Click"/>
+                    <MenuItem x:Name="MenuFolderApps" Header="Steam Apps" Click="MenuFolderApps_Click"/>
+                    <MenuItem x:Name="MenuFolderUserData" Header="Steam User Data" Click="MenuFolderUserData_Click"/>
+                </MenuItem>
+
+                <MenuItem x:Name="MenuSearchForGames" Header="Search for Games">
+                    <MenuItem x:Name="MenuAccessSteam" Header="Access Steam" Click="MenuAccessSteam_Click"/>
+                    <MenuItem x:Name="MenuAccessSteamDB" Header="Access SteamDB" Click="MenuAccessSteamDB_Click"/>
+                    <MenuItem x:Name="MenuAccessSteamUI" Header="Access SteamUI" Click="MenuAccessSteamUI_Click"/>
+                </MenuItem>
+                <Separator/>
+
+                <MenuItem x:Name="MenuFloatingWindowSettings" Header="Floating Window Settings">
+                    <MenuItem x:Name="MenuAlwaysOnTop" Header="Always on top" IsCheckable="True" IsChecked="True" Click="MenuAlwaysOnTop_Click"/>
+                    <MenuItem x:Name="MenuHideInGames" Header="Hide Floating Window in Games" IsCheckable="True" Click="MenuHideInGames_Click"/>
+                </MenuItem>
+
+                <Separator/>
+                <MenuItem x:Name="MenuExitBubble" Header="Exit BubbleSteam" Click="MenuExitBubble_Click" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+    </Grid>
+</Window>
